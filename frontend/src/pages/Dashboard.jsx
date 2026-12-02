@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import "./Dashboard.css";
 import AppHeader from "../components/AppHeader";
+import { getCurrentUser } from "../utils/session";
 
 const DEPARTMENTS = [
   {
@@ -24,6 +25,9 @@ const DEPARTMENTS = [
 ];
 
 function Dashboard() {
+  // { id, username, email, role }, or {} if nobody is logged in
+  const user = getCurrentUser() || {};
+
   return (
     <div className="dashboard-page">
       {/* TOP NAVIGATION */}
@@ -34,7 +38,7 @@ function Dashboard() {
         {/* WELCOME BANNER */}
         <section className="welcome-banner">
           <p className="welcome-label">YOUR LEARNING JOURNEY</p>
-          <h1>Welcome, Student!</h1>
+          <h1>Welcome, {user.username || "Student"}!</h1>
           <p>
             Find the right tutor and get the support you need to succeed in your
             courses.
