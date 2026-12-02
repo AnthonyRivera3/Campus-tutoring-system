@@ -6,7 +6,8 @@
 //   findMatch("Arvind", "vi")                  -> null  (not the start of a word)
 //   findMatch("Data Structures", "struct")     -> [5, 11]
 //
-// Used by searchCatalog to filter, and by SearchBar to bold the matched part.
+// Used by SearchBar to bold the matched part. The backend runs the same
+// matching (routes/catalog.js) to decide what /api/search returns.
 export function findMatch(text, query) {
   const q = query.toLowerCase().replace(/\s+/g, "");
   if (!q) return null;

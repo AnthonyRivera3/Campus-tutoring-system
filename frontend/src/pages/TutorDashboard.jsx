@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import "./Dashboard.css";
 import "./TutorDashboard.css";
-import LogoutButton from "../components/LogoutButton";
+import AppHeader from "../components/AppHeader";
 import TodaySchedule from "../components/tutor/TodaySchedule";
 import SessionRequests from "../components/tutor/SessionRequests";
 import AvailabilityManager from "../components/tutor/AvailabilityManager";
 import CourseManager from "../components/tutor/CourseManager";
 import { apiRequest } from "../utils/api";
+import { getCurrentUser } from "../utils/session";
 
 // Landing page for tutor accounts after login. Each tab is its own feature:
 // today's schedule, incoming requests, availability, and courses.
@@ -22,8 +23,8 @@ const TABS = [
 ];
 
 function TutorDashboard() {
-  // Saved by Login.jsx: { id, username, email, role }
-  const user = JSON.parse(sessionStorage.getItem("user") || "{}");
+  // { id, username, email, role }, or {} if nobody is logged in
+  const user = getCurrentUser() || {};
   const [activeTab, setActiveTab] = useState("today");
   const [pendingCount, setPendingCount] = useState(0);
 
@@ -42,18 +43,7 @@ function TutorDashboard() {
 
   return (
     <div className="dashboard-page">
-      <header className="dashboard-header">
-        <h2>
-          Campus<span>Connect</span>
-        </h2>
-
-        <div className="header-actions">
-          <a href="#" className="header-profile">
-            My Profile
-          </a>
-          <LogoutButton />
-        </div>
-      </header>
+      <AppHeader />
 
       <main className="dashboard-main">
         <section className="welcome-banner">
