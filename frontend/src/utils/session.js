@@ -1,10 +1,33 @@
 // Who's logged in. Login.jsx saves `token` and `user` to sessionStorage;
 // LogoutButton (and apiRequest, on an expired token) clears them.
 
+// True if the login token has expired (or isn't a readable token).
+// The token is a JWT: its middle part is base64url JSON whose `exp` is the
+// expiry time in seconds. This only reads it; the backend still checks the
+// signature on every request.
+function isExpired(token) {
+  try {
+    const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    const { exp } = JSON.parse(atob(payload));
+    return typeof exp === "number" && exp * 1000 <= Date.now();
+  } catch {
+    return true;
+  }
+}
+
 // The logged-in user, { id, username, email, role }, or null if nobody is
-// logged in
+// logged in. An expired login is cleared and counts as logged out, so pages
+// that make no API calls (like the student dashboard) don't stay open on it.
 export function getCurrentUser() {
-  if (!sessionStorage.getItem("token")) return null;
+  const token = sessionStorage.getItem("token");
+  if (!token) return null;
+
+  if (isExpired(token)) {
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("user");
+    return null;
+  }
+
   try {
     return JSON.parse(sessionStorage.getItem("user"));
   } catch {

@@ -1,4 +1,4 @@
-import { Link, Navigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import AppHeader from "../components/AppHeader";
 import ProfileCard from "../components/profile/ProfileCard";
 import ProfileDetails from "../components/profile/ProfileDetails";
@@ -13,11 +13,9 @@ import "./Profile.css";
 // tutors also see their courses and a link to their public profile.
 //
 // Each section loads its own data (components/profile/), like the tutor
-// dashboard's tabs.
+// dashboard's tabs. Wrapped in RequireAuth (App.jsx), so there's always a user.
 function MyProfile() {
   const user = getCurrentUser();
-  if (!user) return <Navigate to="/login" replace />;
-
   const isTutor = user.role === "TUTOR";
 
   return (
