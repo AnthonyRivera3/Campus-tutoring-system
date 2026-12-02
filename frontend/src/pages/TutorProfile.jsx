@@ -10,13 +10,14 @@ import "./TutorDashboard.css";
 import "./Profile.css";
 
 // Public profile for one tutor at /tutors/:id. Students get here from the
-// search bar. Shows the tutor's courses and open times, and lets students
-// request a session.
+// search bar. Shows the tutor's details, courses and open times. Students
+// book by clicking a course, which opens the student bookings page
+// (/student-bookings?course=<id>) with that course picked.
 //
-// Data: GET /api/tutors (finds this tutor in the list) and GET /api/courses
-// (course titles and ids). There's no GET /api/tutors/:id yet; if the tutor
-// list gets big, ask for one and swap it in here.
-// major/year/bio/rating show once GET /api/tutors includes them.
+// Data: GET /api/tutors (finds this tutor in the list, with major/year/bio)
+// and GET /api/courses (course titles and ids). There's no GET /api/tutors/:id
+// yet; if the tutor list gets big, add one and swap it in here.
+// Ratings aren't stored yet, so the rating pill only shows once they are.
 
 function TutorProfileContent({ tutorId }) {
   const viewer = getCurrentUser();
@@ -44,6 +45,8 @@ function TutorProfileContent({ tutorId }) {
   if (error) return <p className="panel-error">{error}</p>;
 
   const subtitle = [tutor.major, tutor.year].filter(Boolean).join(" · ") || "Peer tutor";
+  // Only student accounts can book (POST /api/session-requests is students only)
+  const canBook = viewer?.role === "STUDENT";
 
   return (
     <>
@@ -69,26 +72,34 @@ function TutorProfileContent({ tutorId }) {
       <section className="tutor-panel">
         <div className="panel-header">
           <h2>Courses</h2>
+          {canBook && <p>Pick a course to book a session.</p>}
         </div>
         {courses.length === 0 ? (
           <p className="panel-empty">{tutor.name} hasn't listed any courses yet.</p>
         ) : (
           <ul className="chip-list">
-            {courses.map((course) => (
-              <li key={course.course_id} className="course-chip">
-                <strong>{course.code}</strong> {course.title}
-              </li>
-            ))}
+            {courses.map((course) =>
+              canBook ? (
+                <li key={course.course_id}>
+                  <Link
+                    to={`/student-bookings?course=${course.course_id}`}
+                    className="course-chip is-link"
+                    aria-label={`Book a session for ${course.code} ${course.title}`}
+                  >
+                    <strong>{course.code}</strong> {course.title} <span aria-hidden="true">→</span>
+                  </Link>
+                </li>
+              ) : (
+                <li key={course.course_id} className="course-chip">
+                  <strong>{course.code}</strong> {course.title}
+                </li>
+              )
+            )}
           </ul>
         )}
       </section>
 
-      <TutorAvailability
-        tutorId={tutor.id}
-        tutorName={tutor.name}
-        courses={courses}
-        viewer={viewer}
-      />
+      <TutorAvailability tutorId={tutor.id} viewer={viewer} />
     </>
   );
 }

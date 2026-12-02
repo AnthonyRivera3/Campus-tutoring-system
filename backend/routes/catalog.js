@@ -57,13 +57,16 @@ router.get('/courses', async (req, res) => {
     }
 })
 
-// Get tutors and the courses they teach
+// Get tutors, their profile details, and the courses they teach
 router.get('/tutors', async (req, res) => {
     try {
         const result = await pool.query(`
       SELECT
         u.id,
         u.username AS name,
+        u.major,
+        u.year,
+        u.bio,
         c.code AS course_code
       FROM users u
       LEFT JOIN tutor_courses tc ON tc.tutor_id = u.id
@@ -79,6 +82,9 @@ router.get('/tutors', async (req, res) => {
                 tutorsById.set(row.id, {
                     id: row.id,
                     name: row.name,
+                    major: row.major,
+                    year: row.year,
+                    bio: row.bio,
                     courses: [],
                     rating: null,
                 })

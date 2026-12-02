@@ -1,13 +1,15 @@
 const jwt = require('jsonwebtoken')
 const pool = require('../db')
 
-// Builds middleware that only lets logged-in users with the given role through.
+// Builds middleware that only lets logged-in users with the given role through
+// (any role if `role` is null).
 // The frontend sends the token from login as "Authorization: Bearer <token>".
 // On success the user is attached as req.user = { id, role } for the route.
 //
 // Usage:
 //   router.post('/something', requireTutor, handler)   // one route
 //   router.use(requireTutor)                           // every route below it
+//   router.get('/profile', requireUser, handler)       // any logged-in user
 function requireRole(role, forbiddenMessage) {
   return async function (req, res, next) {
     try {
@@ -45,7 +47,7 @@ function requireRole(role, forbiddenMessage) {
         })
       }
 
-      if (user.role !== role) {
+      if (role && user.role !== role) {
         return res.status(403).json({
           message: forbiddenMessage,
         })
@@ -72,5 +74,6 @@ function requireRole(role, forbiddenMessage) {
 
 const requireTutor = requireRole('TUTOR', 'Only tutors can do this.')
 const requireStudent = requireRole('STUDENT', 'Only students can do this.')
+const requireUser = requireRole(null)
 
-module.exports = { requireTutor, requireStudent }
+module.exports = { requireTutor, requireStudent, requireUser }

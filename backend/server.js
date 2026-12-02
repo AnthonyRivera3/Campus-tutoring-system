@@ -8,6 +8,7 @@ const pool = require('./db')
 const authRoutes = require('./routes/auth')
 const tutorRoutes = require('./routes/tutor')
 const sessionRequestRoutes = require('./routes/sessionRequests')
+const profileRoutes = require('./routes/profile')
 
 
 const app = express()
@@ -53,6 +54,9 @@ app.use('/api', catalogRoutes)
 // The tables these use come from `npm run migrate`.
 app.use('/api/tutor', tutorRoutes)
 app.use('/api', sessionRequestRoutes)
+
+// The logged-in user's own profile (major, year, bio)
+app.use('/api/profile', profileRoutes)
 
 app.listen(PORT, () => {
   console.log(`Backend running at http://localhost:${PORT}`)
