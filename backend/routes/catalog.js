@@ -39,6 +39,18 @@ function findMatch(text, query) {
     return false
 }
 
+// Each tutor's average rating (one decimal place) and number of reviews,
+// joined onto the tutor queries below. Reviews come from routes/reviews.js.
+const TUTOR_RATINGS_JOIN = `
+  LEFT JOIN (
+    SELECT tutor_id,
+      ROUND(AVG(rating)::numeric, 1)::float AS rating,
+      COUNT(*)::int AS review_count
+    FROM tutor_reviews
+    GROUP BY tutor_id
+  ) ratings ON ratings.tutor_id = u.id
+`
+
 // Get the course catalog
 router.get('/courses', async (req, res) => {
     try {
@@ -67,10 +79,13 @@ router.get('/tutors', async (req, res) => {
         u.major,
         u.year,
         u.bio,
+        ratings.rating,
+        ratings.review_count,
         c.code AS course_code
       FROM users u
       LEFT JOIN tutor_courses tc ON tc.tutor_id = u.id
       LEFT JOIN courses c ON c.course_id = tc.course_id
+      ${TUTOR_RATINGS_JOIN}
       WHERE u.role = 'TUTOR'
       ORDER BY u.username, c.code
     `)
@@ -86,7 +101,9 @@ router.get('/tutors', async (req, res) => {
                     year: row.year,
                     bio: row.bio,
                     courses: [],
-                    rating: null,
+                    // null / 0 until the tutor has reviews
+                    rating: row.rating,
+                    review_count: row.review_count ?? 0,
                 })
             }
 
@@ -125,10 +142,13 @@ router.get('/search', async (req, res) => {
         SELECT
           u.id,
           u.username AS name,
+          ratings.rating,
+          ratings.review_count,
           c.code AS course_code
         FROM users u
         LEFT JOIN tutor_courses tc ON tc.tutor_id = u.id
         LEFT JOIN courses c ON c.course_id = tc.course_id
+        ${TUTOR_RATINGS_JOIN}
         WHERE u.role = 'TUTOR'
         ORDER BY u.username, c.code
       `),
@@ -154,7 +174,9 @@ router.get('/search', async (req, res) => {
                     id: row.id,
                     name: row.name,
                     courses: [],
-                    rating: null,
+                    // null / 0 until the tutor has reviews
+                    rating: row.rating,
+                    review_count: row.review_count ?? 0,
                 })
             }
 

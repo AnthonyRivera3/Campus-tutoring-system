@@ -158,6 +158,70 @@
   line-height: 1.8;
 }
 
+/* SESSIONS TO RATE (components/RateSessionsPrompt.jsx) */
+.rate-prompt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 24px;
+  padding: 22px 26px;
+  background: #fff8eb;
+  border: 1px solid #f7dfae;
+  border-radius: 16px;
+}
+
+.rate-prompt h2 {
+  margin: 0 0 4px;
+  font-size: 19px;
+}
+
+.rate-prompt p {
+  margin: 0;
+  color: #596780;
+  font-size: 14px;
+}
+
+.rate-prompt-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: min(100%, 360px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rate-prompt-link {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  background: #ffffff;
+  border: 1px solid #f0d9a8;
+  border-radius: 10px;
+  color: #111d3b;
+  font-size: 14px;
+  text-decoration: none;
+  transition: border-color 0.2s;
+}
+
+.rate-prompt-link:hover {
+  border-color: #a15c00;
+}
+
+.rate-prompt-action {
+  color: #a15c00;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+.rate-prompt-more {
+  flex-basis: 100%;
+  text-align: right;
+}
+
 /* QUICK COURSE LINKS */
 .course-section {
   margin-top: 38px;

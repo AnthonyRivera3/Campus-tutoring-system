@@ -1,7 +1,7 @@
 // Top card on both profile pages: initial avatar, name, a line underneath
 // (email, or major/year), and a Student/Tutor pill.
 // Anything passed as children (buttons/links) shows on the right.
-function ProfileCard({ name, subtitle, role, rating, children }) {
+function ProfileCard({ name, subtitle, role, rating, reviewCount, children }) {
   const initial = (name || "?").charAt(0).toUpperCase();
 
   return (
@@ -17,8 +17,13 @@ function ProfileCard({ name, subtitle, role, rating, children }) {
           <span className={`status-pill ${role === "TUTOR" ? "is-open" : "is-booked"}`}>
             {role === "TUTOR" ? "Tutor" : "Student"}
           </span>
-          {/* Ratings aren't stored yet, so this only shows once they are */}
-          {rating != null && <span className="status-pill is-pending">★ {rating}</span>}
+          {/* Only tutors with at least one review have a rating */}
+          {rating != null && (
+            <a href="#reviews" className="status-pill is-pending rating-pill">
+              ★ {rating}
+              {reviewCount > 0 && ` · ${reviewCount} review${reviewCount === 1 ? "" : "s"}`}
+            </a>
+          )}
         </div>
       </div>
 
