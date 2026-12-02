@@ -33,16 +33,26 @@
   text-transform: uppercase;
 }
 
-.search-item {
+/* Results are buttons (clickable + keyboard reachable), so reset the
+   button look and the .header-search button styles from Dashboard.css */
+.header-search .search-item {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 2px;
+  width: 100%;
   padding: 9px 10px;
+  background: transparent;
+  border: none;
   border-radius: 8px;
+  color: inherit;
+  font: inherit;
+  text-align: left;
   cursor: pointer;
 }
 
-.search-item:hover {
+.header-search .search-item:hover,
+.header-search .search-item:focus-visible {
   background: #eaf0ff;
 }
 
@@ -68,6 +78,10 @@
   margin: 8px 10px;
   color: #71809b;
   font-size: 14px;
+}
+
+.search-error {
+  color: #b42318;
 }
 
 .search-highlight {

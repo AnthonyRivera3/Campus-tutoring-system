@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import "./Dashboard.css";
-import SearchBar from "../components/SearchBar";
-import LogoutButton from "../components/LogoutButton";
+import AppHeader from "../components/AppHeader";
 
 const DEPARTMENTS = [
   {
@@ -28,18 +27,7 @@ function Dashboard() {
   return (
     <div className="dashboard-page">
       {/* TOP NAVIGATION */}
-      <header className="dashboard-header">
-        <h2>
-          Campus<span>Connect</span>
-        </h2>
-        <SearchBar />
-        <div className="header-actions">
-          <a href="#" className="header-profile">
-            My Profile
-          </a>
-          <LogoutButton />
-        </div>
-      </header>
+      <AppHeader showSearch />
 
       {/* MAIN CONTENT */}
       <main className="dashboard-main">
