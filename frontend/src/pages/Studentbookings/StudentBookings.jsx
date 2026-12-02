@@ -37,7 +37,8 @@ function courseDepartment(course) {
   const code = course.code.toUpperCase().trim();
   if (/^(CSC|CS|CPSC|COMP)(?=\s|\d|$)/.test(code)) return "computer-science";
   if (/^(MAT|MATH|MTH)(?=\s|\d|$)/.test(code)) return "mathematics";
-  if (/^(ENG|ENGL|WRT|WRIT)(?=\s|\d|$)/.test(code)) return "writing";
+  // CSI's writing courses are ENG (composition) and EWR (writing electives)
+  if (/^(ENG|ENGL|EWR|WRT|WRIT)(?=\s|\d|$)/.test(code)) return "writing";
   return "other";
 }
 
