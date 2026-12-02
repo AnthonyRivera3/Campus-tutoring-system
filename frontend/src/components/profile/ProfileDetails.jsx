@@ -7,8 +7,7 @@ import { apiRequest } from "../../utils/api";
 //
 // Data: GET /api/profile -> { major, year, bio }
 //       PUT /api/profile { major, year, bio } -> the saved { major, year, bio }
-// NOTE: the backend doesn't have these two routes yet. Until it does, this
-// section shows "This isn't available on the server yet."
+// (backend/routes/profile.js; empty fields are saved as null)
 
 const YEARS = ["Freshman", "Sophomore", "Junior", "Senior", "Graduate"];
 

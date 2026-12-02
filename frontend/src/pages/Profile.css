@@ -134,7 +134,7 @@ a.btn {
   overflow-wrap: anywhere;
 }
 
-/* FORMS (About editor, session request) */
+/* FORM (About editor) */
 .profile-form {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -176,25 +176,6 @@ a.btn {
   gap: 8px;
 }
 
-/* The request form opens inside a slot's card, on its own row */
-.slot-card {
-  flex-wrap: wrap;
-}
-
-.request-form {
-  flex-basis: 100%;
-}
-
-.panel-success {
-  margin: 0 0 16px;
-  padding: 12px 14px;
-  background: #e3f6ea;
-  border: 1px solid #b7e4c7;
-  border-radius: 10px;
-  color: #18794e;
-  font-size: 14px;
-}
-
 /* COURSE CHIPS */
 .chip-list {
   display: flex;
@@ -212,6 +193,18 @@ a.btn {
   border-radius: 10px;
   color: #596780;
   font-size: 14px;
+}
+
+/* Course chips that open the booking page (students on a tutor profile) */
+.course-chip.is-link {
+  display: inline-block;
+  text-decoration: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.course-chip.is-link:hover {
+  background: #eaf0ff;
+  border-color: #2955db;
 }
 
 .course-chip strong {
