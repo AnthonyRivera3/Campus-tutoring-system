@@ -3,7 +3,8 @@ import { apiRequest } from "../../utils/api";
 import { formatDate, formatTimeRange } from "../../utils/time";
 
 // Pending requests from students. Accepting one books the time (and the
-// backend declines any other requests for that same time).
+// backend declines any other requests for that same time). Each card shows
+// the student's major/year/bio from their profile, when they've filled it in.
 // Data: GET /api/tutor/requests, PATCH /api/tutor/requests/:id
 //
 // onCountChange(count) is optional; TutorDashboard uses it for the tab badge.
@@ -70,6 +71,11 @@ function SessionRequests({ onCountChange }) {
             <li key={request.id} className="item-card">
               <div className="item-body">
                 <h3>{request.student_name}</h3>
+                {(request.student_major || request.student_year) && (
+                  <p className="item-meta item-student">
+                    {[request.student_major, request.student_year].filter(Boolean).join(" · ")}
+                  </p>
+                )}
                 <p className="item-meta">
                   {formatDate(request.starts_at)} ·{" "}
                   {formatTimeRange(request.starts_at, request.ends_at)}
@@ -79,6 +85,11 @@ function SessionRequests({ onCountChange }) {
                     ? `${request.course_code} · ${request.course_title}`
                     : "No course specified"}
                 </p>
+                {request.student_bio && (
+                  <p className="item-about">
+                    <span>About {request.student_name}:</span> {request.student_bio}
+                  </p>
+                )}
                 {request.note && <p className="item-note">“{request.note}”</p>}
               </div>
 

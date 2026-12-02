@@ -220,7 +220,8 @@ router.delete('/availability/:id', async (req, res) => {
 
 // Shared SELECT for requests and sessions, since a session is just an
 // accepted request. Each row comes back with the slot's times, the
-// student's name/email, and the course (null if none was picked).
+// student's name/email and profile details (major/year/bio, each null if
+// not filled in), and the course (null if none was picked).
 const REQUEST_FIELDS = `
   r.id,
   r.status,
@@ -231,6 +232,9 @@ const REQUEST_FIELDS = `
   s.ends_at,
   student.username AS student_name,
   student.email AS student_email,
+  student.major AS student_major,
+  student.year AS student_year,
+  student.bio AS student_bio,
   c.code AS course_code,
   c.title AS course_title
 `

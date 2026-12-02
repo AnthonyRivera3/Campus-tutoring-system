@@ -133,6 +133,27 @@
   font-size: 14px;
 }
 
+.item-student {
+  color: #2955db;
+  font-weight: 600;
+}
+
+/* The student's profile bio on a request (the quoted .item-note below it
+   is their message for this one request) */
+.item-about {
+  margin: 8px 0 0;
+  color: #596780;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.item-about span {
+  color: #111d3b;
+  font-weight: 600;
+}
+
 .item-note {
   margin: 8px 0 0;
   color: #71809b;
