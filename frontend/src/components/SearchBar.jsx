@@ -171,9 +171,11 @@ function SearchBar() {
                 >
                   <span className="search-item-main">
                     <Highlight text={tutor.name} query={resultsFor} />
-                    {/* Ratings aren't stored yet, so the backend sends null */}
+                    {/* null until the tutor has been reviewed */}
                     {tutor.rating != null && (
-                      <span className="search-rating">★ {tutor.rating}</span>
+                      <span className="search-rating">
+                        ★ {tutor.rating} ({tutor.review_count})
+                      </span>
                     )}
                   </span>
                   <span className="search-item-sub">

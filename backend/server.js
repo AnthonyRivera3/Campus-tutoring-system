@@ -9,6 +9,7 @@ const authRoutes = require('./routes/auth')
 const tutorRoutes = require('./routes/tutor')
 const sessionRequestRoutes = require('./routes/sessionRequests')
 const profileRoutes = require('./routes/profile')
+const reviewRoutes = require('./routes/reviews')
 
 
 const app = express()
@@ -57,6 +58,9 @@ app.use('/api', sessionRequestRoutes)
 
 // The logged-in user's own profile (major, year, bio)
 app.use('/api/profile', profileRoutes)
+
+// Tutor ratings and reviews
+app.use('/api', reviewRoutes)
 
 app.listen(PORT, () => {
   console.log(`Backend running at http://localhost:${PORT}`)

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import "./Dashboard.css";
 import AppHeader from "../components/AppHeader";
 import { getCurrentUser } from "../utils/session";
+import RateSessionsPrompt from "../components/RateSessionsPrompt";
 
 const DEPARTMENTS = [
   {
@@ -44,6 +45,9 @@ function Dashboard() {
             courses.
           </p>
         </section>
+
+        {/* FINISHED SESSIONS TO RATE (hidden when there are none) */}
+        <RateSessionsPrompt />
 
         {/* COURSE / DEPARTMENT LINKS */}
         <section className="course-section" aria-labelledby="courses-heading">

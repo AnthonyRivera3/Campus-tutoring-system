@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import AppHeader from "../components/AppHeader";
 import ProfileCard from "../components/profile/ProfileCard";
 import TutorAvailability from "../components/profile/TutorAvailability";
+import TutorReviews from "../components/profile/TutorReviews";
 import { apiRequest } from "../utils/api";
 import { getCurrentUser, homePath } from "../utils/session";
 import "./Dashboard.css";
@@ -17,7 +18,8 @@ import "./Profile.css";
 // Data: GET /api/tutors (finds this tutor in the list, with major/year/bio)
 // and GET /api/courses (course titles and ids). There's no GET /api/tutors/:id
 // yet; if the tutor list gets big, add one and swap it in here.
-// Ratings aren't stored yet, so the rating pill only shows once they are.
+// The rating in the profile card comes from GET /api/tutors, and is updated
+// by the Reviews section when a student leaves a review.
 
 function TutorProfileContent({ tutorId }) {
   const viewer = getCurrentUser();
@@ -25,6 +27,9 @@ function TutorProfileContent({ tutorId }) {
   const [courses, setCourses] = useState([]); // { course_id, code, title } this tutor teaches
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  // { average, count } once the Reviews section loads, so a new review
+  // updates the card's rating without reloading the page
+  const [ratingSummary, setRatingSummary] = useState(null);
 
   useEffect(() => {
     Promise.all([apiRequest("/tutors"), apiRequest("/courses")])
@@ -50,7 +55,13 @@ function TutorProfileContent({ tutorId }) {
 
   return (
     <>
-      <ProfileCard name={tutor.name} subtitle={subtitle} role="TUTOR" rating={tutor.rating}>
+      <ProfileCard
+        name={tutor.name}
+        subtitle={subtitle}
+        role="TUTOR"
+        rating={ratingSummary ? ratingSummary.average : tutor.rating}
+        reviewCount={ratingSummary ? ratingSummary.count : tutor.review_count}
+      >
         {viewer?.id === tutor.id && (
           <Link to="/profile" className="btn btn-secondary">
             Edit profile
@@ -100,6 +111,13 @@ function TutorProfileContent({ tutorId }) {
       </section>
 
       <TutorAvailability tutorId={tutor.id} viewer={viewer} />
+
+      <TutorReviews
+        tutorId={tutor.id}
+        tutorName={tutor.name}
+        viewer={viewer}
+        onSummaryChange={setRatingSummary}
+      />
     </>
   );
 }

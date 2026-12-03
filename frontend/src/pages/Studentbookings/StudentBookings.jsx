@@ -56,6 +56,11 @@ function matchingTutors(rows, selectedCourse) {
     .map((tutor) => ({
       id: String(tutor.id),
       name: String(tutor.name || `Tutor ${tutor.id}`),
+      // From the tutor's profile; rating is null until they've been reviewed
+      major: tutor.major || "",
+      year: tutor.year || "",
+      rating: tutor.rating ?? null,
+      reviewCount: Number(tutor.review_count) || 0,
       slots: [],
       availabilityError: "",
     }))
@@ -88,6 +93,12 @@ function localDateKey(date) {
   return `${year}-${month}-${day}`;
 }
 
+// "2026-12-08" (from the date filter) -> a Date at local midnight
+function dateFromKey(key) {
+  const [year, month, day] = key.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
+
 function formatDay(date) {
   return new Intl.DateTimeFormat(undefined, {
     weekday: "short", month: "short", day: "numeric",
@@ -111,15 +122,36 @@ function TutorCard({ tutor, selectedDate, requestedIds, onSelectSlot }) {
     (slot) => !selectedDate || localDateKey(slot.startsAt) === selectedDate
   );
   const initial = tutor.name.trim().charAt(0).toUpperCase() || "T";
+  const details = [tutor.major, tutor.year].filter(Boolean).join(" · ");
 
   return (
     <article className="sb-tutor-card">
       <div className="sb-tutor-top">
-        <div className="sb-avatar" aria-hidden="true">{initial}</div>
-        <div className="sb-tutor-identity">
-          <h3>{tutor.name}</h3>
-          <span className="sb-tutor-role">CampusConnect tutor</span>
-        </div>
+        {/* Photo and name open the tutor's profile (bio, reviews) */}
+        <Link
+          to={`/tutors/${tutor.id}`}
+          className="sb-tutor-link"
+          title={`View ${tutor.name}'s profile`}
+        >
+          <div className="sb-avatar" aria-hidden="true">{initial}</div>
+          <div className="sb-tutor-identity">
+            <h3>
+              {tutor.name}
+              <span className="sb-profile-hint" aria-hidden="true">View profile →</span>
+            </h3>
+            <span className="sb-tutor-role">{details || "CampusConnect tutor"}</span>
+            <span className="sb-tutor-rating">
+              {tutor.rating != null ? (
+                <>
+                  <span className="sb-rating-star" aria-hidden="true">★</span>{" "}
+                  <strong>{tutor.rating}</strong> ({tutor.reviewCount} review{tutor.reviewCount === 1 ? "" : "s"})
+                </>
+              ) : (
+                "No reviews yet"
+              )}
+            </span>
+          </div>
+        </Link>
         <span className="sb-tutor-course-label">Course tutor</span>
       </div>
 
@@ -499,6 +531,16 @@ function StudentBookings() {
   const heading = DEPARTMENTS.find((item) => item.id === department)?.label || "All departments";
   const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
+  // Days (YYYY-MM-DD, local) when at least one of this course's tutors is free
+  const availableDates = [...new Set(
+    tutors.flatMap((tutor) => tutor.slots.map((slot) => localDateKey(slot.startsAt)))
+  )].sort();
+
+  // With a date picked, only list tutors who have an open time that day
+  const visibleTutors = selectedDate
+    ? tutors.filter((tutor) => tutor.slots.some((slot) => localDateKey(slot.startsAt) === selectedDate))
+    : tutors;
+
   return (
     <div className="dashboard-page student-bookings-page">
       <header className="dashboard-header sb-header">
@@ -668,10 +710,23 @@ function StudentBookings() {
                 </p>
               </div>
               {selectedCourse && (
-                <label className="sb-date-filter">
-                  <span>Filter by date</span>
-                  <input type="date" value={selectedDate} onChange={(event) => setSelectedDate(event.target.value)} />
-                </label>
+                <div className="sb-date-filter">
+                  <label htmlFor="sb-date-input">Filter by date</label>
+                  <div className="sb-date-row">
+                    <input
+                      id="sb-date-input"
+                      type="date"
+                      min={localDateKey(new Date())}
+                      value={selectedDate}
+                      onChange={(event) => setSelectedDate(event.target.value)}
+                    />
+                    {selectedDate && (
+                      <button type="button" className="sb-date-clear" onClick={() => setSelectedDate("")}>
+                        Clear
+                      </button>
+                    )}
+                  </div>
+                </div>
               )}
             </div>
 
@@ -707,10 +762,38 @@ function StudentBookings() {
                 <p>Try a different course, or check back once a tutor has added it to their profile.</p>
               </div>
             )}
-            {selectedCourse && tutorsStatus === "ready" && tutors.length > 0 && (
+            {selectedCourse && tutorsStatus === "ready" && availableDates.length > 0 && (
+              <div className="sb-day-picks" role="group" aria-label="Days with open times">
+                <span>Days with open times:</span>
+                {availableDates.slice(0, 8).map((key) => (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={selectedDate === key}
+                    className={`sb-day-pick ${selectedDate === key ? "is-active" : ""}`}
+                    onClick={() => setSelectedDate(selectedDate === key ? "" : key)}
+                  >
+                    {formatDay(dateFromKey(key))}
+                  </button>
+                ))}
+              </div>
+            )}
+            {selectedCourse && tutorsStatus === "ready" && tutors.length > 0 && selectedDate && visibleTutors.length === 0 && (
+              <div className="sb-empty-state">
+                <div className="sb-empty-icon" aria-hidden="true">🗓️</div>
+                <h3>No open times on {formatDay(dateFromKey(selectedDate))}</h3>
+                <p>None of this course's tutors are free that day. Try another day, or clear the date filter.</p>
+                <button type="button" className="sb-date-clear" onClick={() => setSelectedDate("")}>Clear date filter</button>
+              </div>
+            )}
+            {selectedCourse && tutorsStatus === "ready" && visibleTutors.length > 0 && (
               <div className="sb-tutors-list">
-                <p className="sb-results-count">{tutors.length} tutor{tutors.length === 1 ? "" : "s"} for this course</p>
-                {tutors.map((tutor) => (
+                <p className="sb-results-count">
+                  {selectedDate
+                    ? `${visibleTutors.length} tutor${visibleTutors.length === 1 ? "" : "s"} free on ${formatDay(dateFromKey(selectedDate))}`
+                    : `${tutors.length} tutor${tutors.length === 1 ? "" : "s"} for this course`}
+                </p>
+                {visibleTutors.map((tutor) => (
                   <TutorCard
                     key={tutor.id}
                     tutor={tutor}

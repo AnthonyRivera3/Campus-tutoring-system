@@ -131,6 +131,16 @@
     width: 100%;
   }
 
+  .sb-date-row input {
+    flex: 1;
+    width: auto;
+  }
+
+  /* No hover on touch screens, so skip the hint */
+  .sb-profile-hint {
+    display: none;
+  }
+
   .sb-slot-grid {
     grid-template-columns: 1fr;
   }
