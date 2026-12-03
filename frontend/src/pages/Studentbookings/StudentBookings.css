@@ -369,10 +369,79 @@
   flex-direction: column;
   gap: 6px;
   flex-shrink: 0;
+}
+
+.sb-date-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sb-date-row input {
   width: 170px;
 }
 
-.sb-date-filter span {
+.sb-date-clear {
+  padding: 10px 13px;
+  background: #fff;
+  border: 1px solid #d8dce5;
+  border-radius: 10px;
+  color: #2955db;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sb-date-clear:hover {
+  background: #eaf0ff;
+  border-color: #2955db;
+}
+
+.sb-empty-state .sb-date-clear {
+  margin-top: 16px;
+}
+
+/* Quick picks for the days that have open times */
+.sb-day-picks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 16px;
+}
+
+.sb-day-picks > span {
+  color: #71809b;
+  font-size: 12px;
+  font-weight: 650;
+  margin-right: 2px;
+}
+
+.sb-day-pick {
+  padding: 6px 11px;
+  background: #f8faff;
+  border: 1px solid #d8dce5;
+  border-radius: 50px;
+  color: #34425f;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.sb-day-pick:hover {
+  border-color: #2955db;
+  color: #2955db;
+}
+
+.sb-day-pick.is-active {
+  background: #2955db;
+  border-color: #2955db;
+  color: #fff;
+}
+
+.sb-date-filter label {
   color: #71809b;
   font-size: 12px;
   font-weight: 650;
@@ -458,6 +527,75 @@
   min-width: 0;
 }
 
+/* Photo + name link to the tutor's profile */
+.sb-tutor-link {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  flex: 1;
+  min-width: 0;
+  margin: -6px;
+  padding: 6px;
+  border-radius: 12px;
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+.sb-tutor-link .sb-avatar {
+  transition: box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.sb-tutor-link:hover {
+  background: #f5f8ff;
+}
+
+.sb-tutor-link:hover .sb-avatar {
+  background: #dce6ff;
+  box-shadow: 0 0 0 2px #2955db;
+}
+
+.sb-tutor-link:hover h3 {
+  color: #2955db;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sb-tutor-link:focus-visible {
+  outline: 2px solid #2955db;
+  outline-offset: 2px;
+}
+
+.sb-profile-hint {
+  margin-left: 8px;
+  color: #2955db;
+  font-size: 12px;
+  font-weight: 650;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  display: inline-block;
+}
+
+.sb-tutor-link:hover .sb-profile-hint,
+.sb-tutor-link:focus-visible .sb-profile-hint {
+  opacity: 1;
+}
+
+.sb-tutor-rating {
+  display: block;
+  margin-top: 3px;
+  color: #52617b;
+  font-size: 12px;
+}
+
+.sb-rating-star {
+  color: #f5a623;
+}
+
+.sb-tutor-rating strong {
+  color: #111d3b;
+}
+
 .sb-tutor-identity h3 {
   margin: 0 0 4px;
   color: #111d3b;
@@ -471,6 +609,7 @@
 }
 
 .sb-tutor-role {
+  display: block;
   color: #71809b;
   font-size: 12px;
 }
