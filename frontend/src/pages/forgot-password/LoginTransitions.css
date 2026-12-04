@@ -1,0 +1,79 @@
+/* CampusConnect auth motion: isolated from the original Login.css layout.
+   Filename intentionally follows the requested "LoginTranistions.css" spelling. */
+
+/* Both columns glide into view when the login route opens. */
+.login-page:not(.fp-page) .login-hero {
+  animation: ccLoginHeroIn 780ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.login-page:not(.fp-page) .login-card {
+  animation: ccLoginCardIn 650ms cubic-bezier(.22, 1, .36, 1) 80ms both;
+}
+
+/* Elegant, staggered entrance for the existing left-panel contents. */
+.login-page:not(.fp-page) .login-hero > :not(.login-hero-art) {
+  animation: ccLoginTextIn 620ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.login-page:not(.fp-page) .login-logo { animation-delay: 90ms !important; }
+.login-page:not(.fp-page) .login-tagline { animation-delay: 160ms !important; }
+.login-page:not(.fp-page) .login-heading { animation-delay: 210ms !important; }
+.login-page:not(.fp-page) .login-description { animation-delay: 280ms !important; }
+.login-page:not(.fp-page) .login-features { animation-delay: 350ms !important; }
+.login-page:not(.fp-page) .login-badge { animation-delay: 400ms !important; }
+
+/* Login / registration swaps move in the appropriate direction. */
+.login-card .login-form-content {
+  min-width: 0;
+  width: 100%;
+  animation: ccLoginFormFromLeft 390ms cubic-bezier(.22, 1, .36, 1) both;
+}
+
+.login-card .login-form-content--signup {
+  animation-name: ccLoginFormFromRight;
+}
+
+/* A subtle tactile feel without changing the established button styling. */
+.login-page:not(.fp-page) .login-card .submit-button {
+  transition: background-color 200ms ease, transform 200ms ease, box-shadow 200ms ease;
+}
+
+.login-page:not(.fp-page) .login-card a:focus-visible {
+  outline: 3px solid #8baaff;
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+@keyframes ccLoginHeroIn {
+  from { opacity: 0; transform: translate3d(-22px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes ccLoginCardIn {
+  from { opacity: 0; transform: translate3d(46px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes ccLoginTextIn {
+  from { opacity: 0; transform: translate3d(0, 13px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes ccLoginFormFromLeft {
+  from { opacity: 0; transform: translate3d(-22px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes ccLoginFormFromRight {
+  from { opacity: 0; transform: translate3d(22px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-page:not(.fp-page) .login-hero,
+  .login-page:not(.fp-page) .login-card,
+  .login-page:not(.fp-page) .login-hero > :not(.login-hero-art),
+  .login-card .login-form-content {
+    animation: none !important;
+  }
+}

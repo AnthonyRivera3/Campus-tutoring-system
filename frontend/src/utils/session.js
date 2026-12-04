@@ -9,15 +9,14 @@ function isExpired(token) {
   try {
     const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
     const { exp } = JSON.parse(atob(payload));
-    return typeof exp === "number" && exp * 1000 <= Date.now();
+    return typeof exp !== "number" || exp * 1000 <= Date.now();
   } catch {
     return true;
   }
 }
 
-// The logged-in user, { id, username, email, role }, or null if nobody is
-// logged in. An expired login is cleared and counts as logged out, so pages
-// that make no API calls (like the student dashboard) don't stay open on it.
+// The logged-in user, { id, username, email, role, avatar_url? }, or null if
+// nobody is logged in. An expired login is cleared and counts as logged out.
 export function getCurrentUser() {
   const token = sessionStorage.getItem("token");
   if (!token) return null;
@@ -33,6 +32,17 @@ export function getCurrentUser() {
   } catch {
     return null;
   }
+}
+
+// Update only the fields actually changed on the server, leaving role/email/id
+// and the JWT untouched. Consumers may listen for this event as needed.
+export function updateCurrentUser(changes) {
+  const user = getCurrentUser();
+  if (!user) return null;
+  const updated = { ...user, ...changes };
+  sessionStorage.setItem("user", JSON.stringify(updated));
+  window.dispatchEvent(new Event("campusconnect:user-updated"));
+  return updated;
 }
 
 // The page a user lands on after login: their dashboard

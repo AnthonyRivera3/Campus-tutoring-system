@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import './Login.css'
+import './forgot-password/LoginTransitions.css'
 
 const API_URL = 'http://localhost:5001/api/auth'
 
@@ -156,153 +157,154 @@ function Login() {
       </aside>
 
       <section className="login-card">
-        <h1 className="login-title">
-          {isLogin ? 'Welcome Back' : 'Create Your Account'}
-        </h1>
-
-        {error && (
-          <p className="auth-error" role="alert">
-            {error}
-          </p>
-        )}
-
-        {message && (
-          <p className="auth-success" role="status">
-            {message}
-          </p>
-        )}
-
+        {/* Changing login/signup remounts only the form contents for a smooth slide. */}
         <div
-          className="role-toggle"
-          role="radiogroup"
-          aria-label="Account type"
+          key={activeForm}
+          className={`login-form-content ${isLogin ? 'login-form-content--login' : 'login-form-content--signup'}`}
         >
-          {ROLE_OPTIONS.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              role="radio"
-              aria-checked={role === option.value}
-              className={role === option.value ? 'role-option active' : 'role-option'}
-              onClick={() => {
-                setRole(option.value)
-                setError('')
-              }}
-            >
-              {option.label}
-            </button>
-          ))}
-        </div>
+          <h1 className="login-title">
+            {isLogin ? 'Welcome Back' : 'Create Your Account'}
+          </h1>
 
-        <form onSubmit={handleSubmit}>
-          {!isLogin && (
-            <>
-              <label htmlFor="fullName">Full Name</label>
-              <input
-                id="fullName"
-                name="fullName"
-                type="text"
-                placeholder="Enter your full name"
-                autoComplete="name"
-                required
-              />
-            </>
-          )}
-
-          {!isLogin && (
-            <>
-              <label htmlFor="username">Username</label>
-              <input
-                id="username"
-                name="username"
-                type="text"
-                placeholder="Enter your username"
-                autoComplete="username"
-                minLength={3}
-                maxLength={30}
-                required
-              />
-            </>
-          )}
-
-          <label htmlFor="email">Email</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            placeholder="Enter your email"
-            autoComplete="email"
-            required
-          />
-
-          <label htmlFor="password">Password</label>
-          <input
-            id="password"
-            name="password"
-            type="password"
-            placeholder="Enter your password"
-            autoComplete={isLogin ? 'current-password' : 'new-password'}
-            minLength={isLogin ? undefined : 8}
-            required
-          />
-
-          {!isLogin && (
-            <>
-              <label htmlFor="confirmPassword">
-                Confirm Password
-              </label>
-              <input
-                id="confirmPassword"
-                name="confirmPassword"
-                type="password"
-                placeholder="Confirm your password"
-                autoComplete="new-password"
-                required
-              />
-            </>
-          )}
-
-          {isLogin && (
-            <p className="forgot-password">
-              <a
-                href="#"
-                onClick={(event) => event.preventDefault()}
-              >
-                Forgot password?
-              </a>
+          {error && (
+            <p className="auth-error" role="alert">
+              {error}
             </p>
           )}
 
-          <button
-            type="submit"
-            className="submit-button"
-            disabled={loading}
-          >
-            {loading
-              ? 'Please wait...'
-              : isLogin
-                ? `Login as ${role === 'TUTOR' ? 'Tutor' : 'Student'}`
-                : `Create ${role === 'TUTOR' ? 'Tutor' : 'Student'} Account`}
-          </button>
-        </form>
+          {message && (
+            <p className="auth-success" role="status">
+              {message}
+            </p>
+          )}
 
-        <p className="auth-switch">
-          {isLogin
-            ? "Don't have an account? "
-            : 'Already have an account? '}
-
-          <a
-            href={isLogin ? '#signup' : '#login'}
-            onClick={(event) => {
-              event.preventDefault()
-              setActiveForm(isLogin ? 'signup' : 'login')
-              setError('')
-              setMessage('')
-            }}
+          <div
+            className="role-toggle"
+            role="radiogroup"
+            aria-label="Account type"
           >
-            {isLogin ? 'Create an Account' : 'Login'}
-          </a>
-        </p>
+            {ROLE_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                role="radio"
+                aria-checked={role === option.value}
+                className={role === option.value ? 'role-option active' : 'role-option'}
+                onClick={() => {
+                  setRole(option.value)
+                  setError('')
+                }}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+
+          <form onSubmit={handleSubmit}>
+            {!isLogin && (
+              <>
+                <label htmlFor="fullName">Full Name</label>
+                <input
+                  id="fullName"
+                  name="fullName"
+                  type="text"
+                  placeholder="Enter your full name"
+                  autoComplete="name"
+                  required
+                />
+              </>
+            )}
+
+            {!isLogin && (
+              <>
+                <label htmlFor="username">Username</label>
+                <input
+                  id="username"
+                  name="username"
+                  type="text"
+                  placeholder="Enter your username"
+                  autoComplete="username"
+                  minLength={3}
+                  maxLength={30}
+                  required
+                />
+              </>
+            )}
+
+            <label htmlFor="email">Email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              placeholder="Enter your email"
+              autoComplete="email"
+              required
+            />
+
+            <label htmlFor="password">Password</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              placeholder="Enter your password"
+              autoComplete={isLogin ? 'current-password' : 'new-password'}
+              minLength={isLogin ? undefined : 8}
+              required
+            />
+
+            {!isLogin && (
+              <>
+                <label htmlFor="confirmPassword">
+                  Confirm Password
+                </label>
+                <input
+                  id="confirmPassword"
+                  name="confirmPassword"
+                  type="password"
+                  placeholder="Confirm your password"
+                  autoComplete="new-password"
+                  required
+                />
+              </>
+            )}
+
+            {isLogin && (
+              <p className="forgot-password">
+                <Link to="/forgot-password">Forgot password?</Link>
+              </p>
+            )}
+
+            <button
+              type="submit"
+              className="submit-button"
+              disabled={loading}
+            >
+              {loading
+                ? 'Please wait...'
+                : isLogin
+                  ? `Login as ${role === 'TUTOR' ? 'Tutor' : 'Student'}`
+                  : `Create ${role === 'TUTOR' ? 'Tutor' : 'Student'} Account`}
+            </button>
+          </form>
+
+          <p className="auth-switch">
+            {isLogin
+              ? "Don't have an account? "
+              : 'Already have an account? '}
+
+            <a
+              href={isLogin ? '#signup' : '#login'}
+              onClick={(event) => {
+                event.preventDefault()
+                setActiveForm(isLogin ? 'signup' : 'login')
+                setError('')
+                setMessage('')
+              }}
+            >
+              {isLogin ? 'Create an Account' : 'Login'}
+            </a>
+          </p>
+        </div>
       </section>
     </main>
   )
