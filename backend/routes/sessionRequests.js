@@ -1,6 +1,7 @@
 const express = require('express')
 const { requireStudent } = require('../middleware/auth')
 const pool = require('../db')
+const { sendNotificationsSafely } = require('../services/notificationEmail')
 
 // Student side of booking. Mounted at /api.
 // GET   /api/tutors/:id/availability       public, open times for one tutor
@@ -100,6 +101,39 @@ router.post('/session-requests', requireStudent, async (req, res) => {
       [slotId, req.user.id, courseId, note || null]
     )
 
+    // The request has already been saved successfully. A failure to look up
+    // notification details or reach Brevo does not roll back the booking.
+    try {
+      const details = await pool.query(
+        `SELECT tutor.email AS tutor_email, tutor.username AS tutor_name,
+                student.username AS student_name,
+                s.starts_at, s.ends_at,
+                c.code AS course_code, c.title AS course_title
+         FROM availability_slots s
+         JOIN users tutor ON tutor.id = s.tutor_id
+         JOIN users student ON student.id = $2
+         LEFT JOIN courses c ON c.course_id = $3
+         WHERE s.id = $1`,
+        [slotId, req.user.id, courseId]
+      )
+      const info = details.rows[0]
+      if (info) {
+        await sendNotificationsSafely([{
+          event: 'REQUEST_CREATED',
+          to: info.tutor_email,
+          requestId: result.rows[0].id,
+          studentName: info.student_name,
+          tutorName: info.tutor_name,
+          courseCode: info.course_code,
+          courseTitle: info.course_title,
+          startsAt: info.starts_at,
+          endsAt: info.ends_at,
+        }])
+      }
+    } catch (notificationError) {
+      console.error('Looking up new request email details failed:', notificationError.message)
+    }
+
     res.status(201).json(result.rows[0])
   } catch (error) {
     // Unique index: this student already has a pending request for the slot
@@ -159,9 +193,15 @@ router.patch('/student/session-requests/:id/cancel', requireStudent, async (req,
     // Lock this exact request so accepting and cancelling can't both win.
     // The student_id filter also prevents users cancelling someone else's request.
     const result = await client.query(
-      `SELECT r.id, r.status, s.starts_at
+      `SELECT r.id, r.status, s.starts_at, s.ends_at,
+              tutor.email AS tutor_email, tutor.username AS tutor_name,
+              student.username AS student_name,
+              c.code AS course_code, c.title AS course_title
        FROM session_requests r
        JOIN availability_slots s ON s.id = r.slot_id
+       JOIN users tutor ON tutor.id = s.tutor_id
+       JOIN users student ON student.id = r.student_id
+       LEFT JOIN courses c ON c.course_id = r.course_id
        WHERE r.id = $1 AND r.student_id = $2
        FOR UPDATE OF r`,
       [requestId, req.user.id]
@@ -192,6 +232,23 @@ router.patch('/student/session-requests/:id/cancel', requireStudent, async (req,
     )
 
     await client.query('COMMIT')
+
+    // Notify the tutor only when a CONFIRMED session is cancelled.
+    // Withdrawing a pending request does not send a cancellation email.
+    if (request.status === 'ACCEPTED') {
+      await sendNotificationsSafely([{
+        event: 'STUDENT_CANCELLED',
+        to: request.tutor_email,
+        requestId,
+        studentName: request.student_name,
+        tutorName: request.tutor_name,
+        courseCode: request.course_code,
+        courseTitle: request.course_title,
+        startsAt: request.starts_at,
+        endsAt: request.ends_at,
+      }])
+    }
+
     res.json({ message: 'Booking request cancelled.', request: updated.rows[0] })
   } catch (error) {
     if (client) {

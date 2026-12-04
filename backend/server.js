@@ -6,6 +6,7 @@ const express = require('express')
 const cors = require('cors')
 const pool = require('./db')
 const authRoutes = require('./routes/auth')
+const passwordResetRoutes = require('./routes/passwordReset')
 const tutorRoutes = require('./routes/tutor')
 const sessionRequestRoutes = require('./routes/sessionRequests')
 const profileRoutes = require('./routes/profile')
@@ -48,6 +49,7 @@ app.get('/api/db-test', async (req, res) => {
 
 // Authentication routes
 app.use('/api/auth', authRoutes)
+app.use('/api/auth/password-reset', passwordResetRoutes)
 
 app.use('/api', catalogRoutes)
 

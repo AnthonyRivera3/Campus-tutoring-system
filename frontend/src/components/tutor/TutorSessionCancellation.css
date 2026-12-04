@@ -1,0 +1,47 @@
+/* Scoped additions for tutor cancellations: existing dashboard layout is intact. */
+.tutor-session-actions {
+  display: flex;
+  align-items: flex-end;
+  flex-direction: column;
+  justify-content: center;
+  gap: 9px;
+}
+
+.tutor-cancel-session {
+  background: transparent;
+  color: #a33434;
+  border: 1px solid #e9b7b7;
+  border-radius: 9px;
+  padding: 9px 12px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .2s, border-color .2s, transform .2s;
+}
+
+.tutor-cancel-session:hover:not(:disabled) {
+  background: #fff2f2;
+  border-color: #d67e7e;
+  transform: translateY(-1px);
+}
+
+.tutor-cancel-session:focus-visible {
+  outline: 3px solid rgba(41, 85, 219, 0.35);
+  outline-offset: 2px;
+}
+
+.tutor-cancel-session:disabled { opacity: .55; cursor: wait; }
+.tutor-upcoming-panel { margin-top: 24px; }
+.schedule-date { font-weight: 700; margin-bottom: 4px; }
+
+@media (max-width: 700px) {
+  .tutor-session-actions { align-items: flex-start; }
+  .tutor-cancel-session { white-space: normal; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tutor-cancel-session { transition: none; }
+  .tutor-cancel-session:hover:not(:disabled) { transform: none; }
+}

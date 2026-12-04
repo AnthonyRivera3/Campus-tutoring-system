@@ -35,7 +35,7 @@ function requireRole(role, forbiddenMessage) {
       // Look up the role in the database instead of trusting the token,
       // so a deleted account or changed role takes effect immediately
       const result = await pool.query(
-        'SELECT id, role FROM users WHERE id = $1',
+        'SELECT id, role, token_version FROM users WHERE id = $1',
         [decoded.userId]
       )
 
@@ -45,6 +45,12 @@ function requireRole(role, forbiddenMessage) {
         return res.status(401).json({
           message: 'Account not found.',
         })
+      }
+
+      // Password resets increment this value, revoking older JWTs.
+      // Legacy JWTs issued before the feature was added have version 0.
+      if ((decoded.tokenVersion ?? 0) !== user.token_version) {
+        return res.status(401).json({ message: 'Your session is no longer valid. Please sign in again.' })
       }
 
       if (role && user.role !== role) {

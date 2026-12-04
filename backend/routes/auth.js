@@ -98,7 +98,7 @@ router.post('/login', async (req, res) => {
     const cleanEmail = email.trim().toLowerCase()
 
     const result = await pool.query(
-      `SELECT id, username, email, password_hash, role
+      `SELECT id, username, email, password_hash, role, token_version
        FROM users
        WHERE LOWER(email) = LOWER($1)`,
       [cleanEmail]
@@ -141,7 +141,7 @@ router.post('/login', async (req, res) => {
     }
 
     const token = jwt.sign(
-      { userId: user.id },
+      { userId: user.id, tokenVersion: user.token_version },
       process.env.JWT_SECRET,
       { expiresIn: '2h' }
     )

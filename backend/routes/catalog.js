@@ -1,4 +1,3 @@
-
 const express = require('express')
 const { requireTutor } = require('../middleware/auth')
 const pool = require('../db')
@@ -69,7 +68,7 @@ router.get('/courses', async (req, res) => {
     }
 })
 
-// Get tutors, their profile details, and the courses they teach
+// Get tutors, their profile details, image, and the courses they teach
 router.get('/tutors', async (req, res) => {
     try {
         const result = await pool.query(`
@@ -79,6 +78,7 @@ router.get('/tutors', async (req, res) => {
         u.major,
         u.year,
         u.bio,
+        u.avatar_url,
         ratings.rating,
         ratings.review_count,
         c.code AS course_code
@@ -100,6 +100,7 @@ router.get('/tutors', async (req, res) => {
                     major: row.major,
                     year: row.year,
                     bio: row.bio,
+                    avatar_url: row.avatar_url,
                     courses: [],
                     // null / 0 until the tutor has reviews
                     rating: row.rating,
@@ -142,6 +143,7 @@ router.get('/search', async (req, res) => {
         SELECT
           u.id,
           u.username AS name,
+          u.avatar_url,
           ratings.rating,
           ratings.review_count,
           c.code AS course_code
@@ -173,6 +175,7 @@ router.get('/search', async (req, res) => {
                 tutorsById.set(row.id, {
                     id: row.id,
                     name: row.name,
+                    avatar_url: row.avatar_url,
                     courses: [],
                     // null / 0 until the tutor has reviews
                     rating: row.rating,
